@@ -130,3 +130,113 @@ const initThreeJS = () => {
 };
 
 setTimeout(initThreeJS, 100);
+
+/********* TRUTH ENGINE (HARD-CODED DEMO) *********/
+
+const PRODUCTS = [
+  {
+    name: "iPhone 15 Pro (128 GB)",
+    id: "AMZ-IP15P",
+    original: 134900,
+    final: 114499,
+    tips: [
+      "Fake MRP detected",
+      "HDFC card discount applied",
+      "Exchange bonus unlocked"
+    ]
+  },
+  {
+    name: "Sony WH-1000XM5 Headphones",
+    id: "FLP-XM5",
+    original: 29990,
+    final: 19499,
+    tips: [
+      "Hidden coupon applied",
+      "Bank cashback stacked",
+      "Festive pricing anomaly"
+    ]
+  }
+];
+
+let truthRunning = false;
+
+function randomProduct() {
+  return PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)];
+}
+
+function startScanFromUser() {
+  const input = document.getElementById("product-url");
+  const error = document.getElementById("input-error");
+
+  if (!input || !input.value.trim()) {
+    error.textContent = "Paste a product link to test";
+    error.classList.remove("opacity-0");
+    setTimeout(() => error.classList.add("opacity-0"), 1500);
+    return;
+  }
+  startScan(randomProduct());
+}
+
+function runRandomScan() {
+  startScan(randomProduct());
+}
+
+function startScan(product) {
+  if (truthRunning) return;
+  truthRunning = true;
+
+  const shell = document.getElementById("scanner-shell");
+  const imageWrap = document.getElementById("image-wrap");
+  const title = document.getElementById("product-title");
+  const pid = document.getElementById("product-id");
+  const priceO = document.getElementById("price-original");
+  const priceF = document.getElementById("price-final");
+  const saved = document.getElementById("saved-msg");
+  const list = document.getElementById("savings-list");
+  const status = document.getElementById("status-pill");
+
+  list.innerHTML = "";
+  saved.classList.add("opacity-0");
+  priceF.classList.add("opacity-0");
+
+  title.textContent = product.name;
+  pid.textContent = "ID: " + product.id;
+  priceO.textContent = "₹" + product.original.toLocaleString("en-IN");
+  priceF.textContent = "₹" + product.final.toLocaleString("en-IN");
+
+  status.textContent = "Scanning…";
+  shell.classList.add("card-glow");
+  imageWrap.classList.add("scanning");
+
+  setTimeout(() => {
+    imageWrap.classList.remove("scanning");
+    priceO.classList.add("line-through", "text-neutral-500", "text-xl");
+    priceF.classList.remove("opacity-0");
+
+    product.tips.forEach((tip, i) => {
+      setTimeout(() => {
+        const row = document.createElement("div");
+        row.className =
+          "pop-item flex items-center gap-2 bg-white/5 border border-white/10 px-3 py-2 rounded-lg text-xs";
+
+        row.innerHTML = `
+          <span class="w-5 h-5 rounded-full bg-orange-500/20 flex items-center justify-center">
+            <i data-lucide="check" class="w-3 h-3 text-orange-300"></i>
+          </span>
+          <span>${tip}</span>
+        `;
+
+        list.appendChild(row);
+        lucide.createIcons();
+      }, i * 350);
+    });
+
+    const diff = product.original - product.final;
+    saved.innerHTML = `You saved <b>₹${diff.toLocaleString("en-IN")}</b>`;
+    saved.classList.remove("opacity-0");
+
+    status.textContent = "Best Price Found";
+    truthRunning = false;
+  }, 1400);
+}
+
